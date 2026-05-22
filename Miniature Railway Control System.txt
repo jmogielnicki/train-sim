@@ -1,0 +1,311 @@
+Miniature Railway Control System – Simple Explanation
+Goal of the system
+
+We are building a small outdoor passenger railway/theme park railway with multiple (4-7) trains running at the same time.
+
+The system must:
+•⁠  ⁠know where every train is
+•⁠  ⁠automatically control signals
+•⁠  ⁠automatically control 1 special turnout (switch)
+•⁠  ⁠protect trains from collisions
+•⁠  ⁠control level crossings
+•⁠  ⁠show live train positions on a screen
+•⁠  ⁠work safely outdoors in rain and heat
+•⁠  ⁠fail safely
+
+This is not a 1:87 H0 model train system like iTrain.
+It is closer to:
+a small real railway signaling system.
+
+Main Operating Principle
+The railway is divided into:
+
+BLOCKS
+A block is:
+one safe section of track.
+
+Only:
+1 train OR
+1 empty safety block
+may exist between trains.
+
+The system always knows:
+•⁠  ⁠which train is in which block
+•⁠  ⁠which direction it is moving
+•⁠  ⁠whether a block is occupied or free
+
+Main System Components
+
+1.⁠ ⁠Central Controller
+Raspberry Pi 5
+Runs:
+•⁠  ⁠Node-RED
+•⁠  ⁠MQTT broker
+•⁠  ⁠dashboard UI
+•⁠  ⁠logging
+•⁠  ⁠signal logic
+This is the “brain” of the railway.
+
+2.⁠ ⁠Trackside Controllers
+ESP32 industrial nodes
+(Like: LilyGO T-ETH Lite)
+Installed around the railway.
+
+Each node handles:
+•⁠  ⁠local sensors
+•⁠  ⁠local signals
+•⁠  ⁠turnout feedback
+•⁠  ⁠crossing logic
+•⁠  ⁠beacon receivers
+
+Nodes communicate with Raspberry Pi through:
+RS485 wired bus
+
+3.⁠ ⁠Train Onboard Unit
+Each locomotive contains:
+ESP32 onboard controller
+
+Connected to:
+•⁠  ⁠battery telemetry
+•⁠  ⁠temperature sensors
+•⁠  ⁠brake status
+•⁠  ⁠speed measurement
+
+LoRa beacon transmitter
+This continuously sends:
+•⁠  ⁠train ID
+•⁠  ⁠battery %
+•⁠  ⁠temperature
+•⁠  ⁠speed
+•⁠  ⁠direction
+•⁠  ⁠brake status
+
+4.⁠ ⁠Beacon / Train Detection System
+
+Each train has:
+•⁠  ⁠front beacon
+•⁠  ⁠rear beacon (last wagon)
+
+Trackside receivers detect:
+•⁠  ⁠which train passed
+•⁠  ⁠direction
+•⁠  ⁠whether full train passed
+
+This allows:
+•⁠  ⁠block occupancy tracking
+•⁠  ⁠crossing release
+•⁠  ⁠turnout release
+•⁠  ⁠fail-safe verification
+
+5.⁠ ⁠Industrial Detection Sensors
+At critical points we install
+industrial optical sensors;
+
+•⁠  ⁠tunnel exit
+•⁠  ⁠turnout release
+•⁠  ⁠level crossings
+•⁠  ⁠station critical points
+
+Purpose:
+precise “tail clear” confirmation, exact train passage confirmation.
+
+These sensors are mounted:
+•⁠  ⁠low beside track
+•⁠  ⁠inside waterproof metal housings
+•⁠  ⁠protected from weather and visitors
+
+Railway Logic
+
+NORMAL BLOCK LOGIC
+Each block has:
+entry detection
+exit detection
+
+When a train enters:
+block becomes OCCUPIED
+signal behind train turns RED
+
+When train leaves:
+block becomes FREE
+signal behind can turn GREEN again
+
+CASCADE SIGNAL LOGIC
+Signals work in cascade.
+
+Example:
+If:
+Block 5 = occupied
+
+Then:
+Signal before Block 5 = RED
+Previous signal = SLOW
+Earlier signals may also become SLOW
+
+This creates:
+•⁠  ⁠smooth braking
+•⁠  ⁠safe spacing
+•⁠  ⁠realistic operation
+
+Signal Aspects
+
+We only use simple signal states:
+
+GREEN
+Track ahead is clear.
+Train may continue normal speed.
+
+GREEN + SLOW
+Proceed slowly. Used for:
+•⁠  ⁠turnout area
+•⁠  ⁠merging area
+•⁠  ⁠occupied next section
+
+YELLOW
+Prepare to stop.
+
+RED
+Stop immediately before signal.
+
+Special Tunnel Logic (Dark Ride)
+
+One train at a time receives:
+“Tunnel Permission”
+
+That train’s ID is selected automatically.
+Before the train reaches the turnout:
+turnout automatically switches toward tunnel
+turnout position feedback confirms movement
+route becomes locked
+
+After the last wagon enters tunnel:
+•⁠  ⁠turnout automatically switches back
+•⁠  ⁠all other trains continue through bypass route
+
+Tunnel Priority Logic
+The tunnel train always has priority.
+When tunnel show is ending:
+bypass exit signal turns 
+
+RED
+waiting train receives 
+
+SLOW signal
+As soon as:
+tunnel train exits AND
+rear wagon clears turnout
+
+Then:
+bypass signal changes to GREEN + SLOW
+waiting train may continue
+
+This keeps trains moving continuously.
+Level Crossing Logic
+
+When a train approaches crossing: (at approximately 25 meters)
+
+Step 1
+Bell starts ringing.
+
+Step 2
+After 3 seconds:
+barriers slowly close
+
+Step 3
+Crossing remains locked while:
+•⁠  ⁠train occupies crossing zone OR
+•⁠  ⁠another train is approaching from opposite direction
+
+Step 4
+When rear wagon clears crossing:
+•⁠  ⁠barriers open
+•⁠  ⁠bell stops
+
+UNLESS:
+•⁠  ⁠another train reservation already exists.
+•⁠  ⁠Manual Emergency / Dispatcher Control
+
+Dispatcher may manually:
+•⁠  ⁠set signal RED
+•⁠  ⁠lock turnout
+•⁠  ⁠remove route from service
+
+When this happens:
+all previous signals automatically cascade to SLOW or RED
+This prevents collisions automatically.
+
+Fail-Safe Principle
+VERY IMPORTANT:
+If system becomes uncertain:
+•⁠  ⁠sensor failure
+•⁠  ⁠communication loss
+•⁠  ⁠turnout feedback missing
+•⁠  ⁠train position unknown
+
+Then:
+signals automatically go RED
+
+Safe failure is more important than continuous operation.
+
+Turnout (Switch)
+The layout has only
+1 automatic turnout:
+
+This turnout:
+•⁠  ⁠routes trains into experience tunnel OR
+•⁠  ⁠routes trains onto bypass line
+
+The turnout includes:
+mechanical position feedback switches
+
+System must ALWAYS confirm:
+•⁠  ⁠turnout physically moved correctly
+•⁠  ⁠If turnout position is unknown:
+•⁠  ⁠signals stay RED
+•⁠  ⁠Communication Network
+
+Main railway backbone:
+RS485 wired network
+
+•⁠  ⁠very reliable outdoors
+•⁠  ⁠resistant to electrical noise
+•⁠  ⁠long cable distances
+•⁠  ⁠industrial standard
+
+Power System
+Trackside:
+24V DC distribution
+
+Locomotives:
+48V traction batteries
+Dashboard / Control Screen
+
+Raspberry Pi displays:
+•⁠  ⁠live track diagram
+•⁠  ⁠train positions
+•⁠  ⁠occupied blocks
+•⁠  ⁠signal states
+•⁠  ⁠turnout position
+•⁠  ⁠crossing state
+•⁠  ⁠battery levels
+•⁠  ⁠alarms/faults
+
+Operator can:
+•⁠  ⁠monitor railway
+•⁠  ⁠manually stop routes
+•⁠  ⁠reset faults
+•⁠  ⁠dispatch trains
+
+Design Philosophy
+This system is designed more like:
+a small real railway
+than:
+a hobby model train layout.
+
+Main priorities:
+•⁠  ⁠safety
+•⁠  ⁠robustness
+•⁠  ⁠smooth operation
+•⁠  ⁠outdoor reliability
+•⁠  ⁠fail-safe behavior
+•⁠  ⁠low maintenance
+•⁠  ⁠continuous multi-train operation.
