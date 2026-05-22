@@ -1,0 +1,209 @@
+:root {
+  --bg: #0f1419;
+  --panel: #1a2129;
+  --panel-2: #232c36;
+  --line: #313c48;
+  --text: #e6edf3;
+  --muted: #8b97a3;
+  --green: #2ecc40;
+  --slow: #b6e000;
+  --yellow: #ffdc00;
+  --red: #ff4136;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 12px;
+  gap: 12px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.header h1 {
+  font-size: 18px;
+  margin: 0;
+  font-weight: 600;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+button.btn {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+button.btn:hover {
+  background: #2d3946;
+}
+
+button.btn.primary {
+  background: #1f6feb;
+  border-color: #1f6feb;
+}
+
+button.btn.danger {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+  font-weight: 600;
+}
+
+button.btn.active {
+  outline: 2px solid #fff3;
+}
+
+.clock {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(280px, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.panel h2 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+
+.diagram {
+  width: 100%;
+  height: auto;
+  background: #0c1116;
+  border-radius: 6px;
+  display: block;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.train-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.train-card .top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--panel-2);
+  overflow: hidden;
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+}
+
+.kv {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+}
+
+.kv b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.alarm {
+  font-size: 12px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  margin-bottom: 6px;
+  background: #3a1d1d;
+  border: 1px solid #5a2a2a;
+  color: #ffb3ad;
+}
+
+.alarm.ok {
+  background: #14361c;
+  border-color: #1f5a2c;
+  color: #9be8ab;
+}
+
+.failsafe-banner {
+  background: var(--red);
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  padding: 6px;
+  border-radius: 6px;
+  letter-spacing: 0.04em;
+}
+
+.tag {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--panel-2);
+  color: var(--muted);
+}
+
+.tag.perm {
+  background: #5b3b8c;
+  color: #fff;
+}
